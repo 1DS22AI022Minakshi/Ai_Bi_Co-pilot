@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+pydantic-settings
+pandas
+numpy
+ollama
+requests
+python-multipart
+aiofiles
+supabase
+PyJWT
+httpx
+Pillow
+beautifulsoup4
+pypdf

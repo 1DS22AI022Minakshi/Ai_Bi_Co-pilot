@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: bi-copilot-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+    networks:
+      - bi-copilot
+    healthcheck:
+      test: curl -f http://localhost:11434/api/tags || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  backend:
+    build: .
+    container_name: bi-copilot-backend
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: mistral
+      DEBUG: "false"
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_PORT: 8000
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    networks:
+      - bi-copilot
+    command: python main.py
+
+volumes:
+  ollama:
+
+networks:
+  bi-copilot:
+    driver: bridge
